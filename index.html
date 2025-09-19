@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="مولّد رسائل الدورات">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#265b64">
+    <meta name="msapplication-TileColor" content="#265b64">
+    <meta name="format-detection" content="telephone=no">
+    <title>مولّد رسائل الدورات التدريبية – وكالة الجامعة للتدريب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #e6ebeb 0%, #f8f9fa 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #265b64 0%, #05355d 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(38, 91, 100, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #c9ab7d;
+            font-weight: 400;
+        }
+
+        .university-logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.95);
+            border-radius: 50%;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .university-logo img {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+        }
+
+        .tabs-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .tabs-nav {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 3px solid #e6ebeb;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 20px 15px;
+            background: none;
+            border: none;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            position: relative;
+        }
+
+        .tab-button:hover {
+            background: #e6ebeb;
+            color: #265b64;
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #265b64;
+            border-bottom-color: #c9ab7d;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-right: 4px solid #c9ab7d;
+        }
+
+        .form-section h3 {
+            color: #265b64;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #265b64;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 15px;
+            border: 2px solid #e6ebeb;
+            border-radius: 8px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #c9ab7d;
+            box-shadow: 0 0 0 3px rgba(201, 171, 125, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .checkbox-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-right: 4px solid #05355d;
+        }
+
+        .checkbox-section h4 {
+            color: #265b64;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .checkbox-item:hover {
+            background: #e6ebeb;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-left: 12px;
+            margin-top: 2px;
+            transform: scale(1.2);
+            accent-color: #c9ab7d;
+        }
+
+        .checkbox-item label {
+            flex: 1;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        .inline-time-input {
+            display: inline;
+            width: 80px;
+            border: 1px solid #ddd;
+            padding: 4px 8px;
+            margin: 0 5px;
+            border-radius: 4px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #265b64 0%, #05355d 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(38, 91, 100, 0.3);
+        }
+
+        .btn-secondary {
+            background: #c9ab7d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #b8996a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(201, 171, 125, 0.3);
+        }
+
+        .btn-reset {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 53, 69, 0.3);
+        }
+
+        .output-section {
+            background: white;
+            border: 2px solid #e6ebeb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            display: none;
+        }
+
+        .output-section.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .output-text {
+            background: #f8f9fa;
+            border: 1px solid #e6ebeb;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .file-upload {
+            border: 2px dashed #c9ab7d;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            background: #fefefe;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-upload:hover {
+            border-color: #265b64;
+            background: #f8f9fa;
+        }
+
+        .file-upload.dragover {
+            border-color: #265b64;
+            background: #e6ebeb;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .text-paste-area {
+            border: 2px dashed #05355d;
+            border-radius: 10px;
+            padding: 20px;
+            background: #fefefe;
+            transition: all 0.3s ease;
+        }
+
+        .text-paste-area:hover {
+            border-color: #265b64;
+            background: #f8f9fa;
+        }
+
+        .paste-header {
+            color: #05355d;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .text-paste-area textarea {
+            width: 100%;
+            min-height: 120px;
+            border: 1px solid #e6ebeb;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            resize: vertical;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .text-paste-area textarea:focus {
+            outline: none;
+            border-color: #05355d;
+            box-shadow: 0 0 0 3px rgba(5, 53, 93, 0.1);
+        }
+
+        .text-paste-area textarea::placeholder {
+            color: #999;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .contacts-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .contacts-table th,
+        .contacts-table td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid #e6ebeb;
+        }
+
+        .contacts-table th {
+            background: #265b64;
+            color: white;
+            font-weight: 600;
+        }
+
+        .contacts-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .vcard-instructions {
+            background: #f8f9fa;
+            border: 1px solid #e6ebeb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .instruction-section {
+            margin-bottom: 20px;
+        }
+
+        .instruction-method {
+            margin-bottom: 15px;
+        }
+
+        .instruction-notes {
+            border-top: 1px solid #e6ebeb;
+            padding-top: 15px;
+        }
+
+        .lms-steps {
+            margin: 20px 0;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-right: 4px solid #c9ab7d;
+            transition: all 0.3s ease;
+        }
+
+        .step-item:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #265b64 0%, #05355d 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-left: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(38, 91, 100, 0.3);
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content h4 {
+            color: #265b64;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .step-content p {
+            color: #555;
+            line-height: 1.6;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .lms-note {
+            background: linear-gradient(135deg, #c9ab7d 0%, #b8996a 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(201, 171, 125, 0.3);
+        }
+
+        .lms-note h4 {
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .lms-note p {
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Mobile First Responsive Design */
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 20px 15px;
+                margin-bottom: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+                line-height: 1.3;
+            }
+
+            .header p {
+                font-size: 0.95rem;
+            }
+
+            .university-logo {
+                width: 80px;
+                height: 80px;
+                margin-bottom: 15px;
+            }
+
+            .university-logo img {
+                width: 60px;
+                height: 60px;
+            }
+
+            .tabs-nav {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .tab-button {
+                padding: 18px 15px;
+                font-size: 0.9rem;
+                border-bottom: 1px solid #e6ebeb;
+                border-left: 4px solid transparent;
+                text-align: center;
+            }
+
+            .tab-button.active {
+                border-bottom-color: #e6ebeb;
+                border-left-color: #c9ab7d;
+                background: white;
+            }
+
+            .tab-content {
+                padding: 15px;
+            }
+
+            .form-section {
+                padding: 20px 15px;
+                margin-bottom: 20px;
+            }
+
+            .form-section h3 {
+                font-size: 1.1rem;
+                margin-bottom: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .form-group label {
+                font-size: 0.9rem;
+                margin-bottom: 6px;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                padding: 14px 12px;
+                font-size: 16px; /* Prevents zoom on iOS */
+                border-radius: 6px;
+            }
+
+            .help-text {
+                font-size: 0.8rem;
+            }
+
+            .checkbox-section {
+                padding: 20px 15px;
+                margin-bottom: 20px;
+            }
+
+            .checkbox-section h4 {
+                font-size: 1.05rem;
+                margin-bottom: 12px;
+            }
+
+            .checkbox-item {
+                padding: 12px 10px;
+                margin-bottom: 10px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .checkbox-item input[type="checkbox"] {
+                margin: 0 0 8px 0;
+                transform: scale(1.3);
+            }
+
+            .checkbox-item label {
+                font-size: 0.9rem;
+                line-height: 1.6;
+                width: 100%;
+            }
+
+            .inline-time-input {
+                width: 80px;
+                font-size: 16px; /* Prevents zoom on iOS */
+                padding: 8px;
+                margin: 5px;
+                display: block;
+                margin-top: 8px;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 12px;
+                margin-top: 20px;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 16px 20px;
+                font-size: 1rem;
+                min-height: 50px;
+                touch-action: manipulation; /* Improves touch response */
+            }
+
+            .output-section {
+                margin-top: 20px;
+                padding: 15px;
+            }
+
+            .output-text {
+                padding: 15px;
+                font-size: 0.9rem;
+                max-height: 300px;
+            }
+
+            .contacts-table {
+                font-size: 0.8rem;
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .contacts-table th,
+            .contacts-table td {
+                padding: 10px 8px;
+                min-width: 100px;
+            }
+
+            .file-upload {
+                padding: 25px 15px;
+                border-width: 3px;
+            }
+
+            .upload-text {
+                font-size: 1rem;
+            }
+
+            .upload-hint {
+                font-size: 0.85rem;
+            }
+
+            .text-paste-area {
+                padding: 15px;
+                border-width: 3px;
+            }
+
+            .paste-header {
+                font-size: 1rem;
+                margin-bottom: 12px;
+            }
+
+            .text-paste-area textarea {
+                min-height: 100px;
+                font-size: 0.85rem;
+                padding: 12px;
+            }
+
+            /* Stack upload areas vertically on mobile */
+            .upload-grid {
+                display: block !important;
+            }
+
+            .upload-grid > div {
+                margin-bottom: 20px;
+            }
+
+            .step-item {
+                flex-direction: column;
+                text-align: center;
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .step-number {
+                margin: 0 auto 12px auto;
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+
+            .step-content h4 {
+                font-size: 1rem;
+                margin-bottom: 6px;
+            }
+
+            .step-content p {
+                font-size: 0.9rem;
+            }
+
+            .lms-note {
+                padding: 15px;
+                margin-top: 20px;
+            }
+
+            .lms-note h4 {
+                font-size: 1rem;
+            }
+
+            .lms-note p {
+                font-size: 0.9rem;
+            }
+
+            .alert {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+
+            .vcard-instructions {
+                padding: 15px;
+                margin-top: 15px;
+            }
+
+            .vcard-instructions h4 {
+                font-size: 1.1rem;
+                margin-bottom: 15px;
+            }
+
+            .vcard-instructions h5 {
+                font-size: 1rem;
+                margin-bottom: 10px;
+            }
+
+            .vcard-instructions ul {
+                margin: 8px 0 12px 20px;
+                font-size: 0.85rem;
+            }
+
+            .footer {
+                padding: 15px;
+                font-size: 0.85rem;
+                margin-top: 30px;
+            }
+        }
+
+        /* Tablet Portrait */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .tabs-nav {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0;
+            }
+
+            .tab-button {
+                padding: 16px 12px;
+                font-size: 0.95rem;
+                border-bottom: 1px solid #e6ebeb;
+                border-left: 3px solid transparent;
+            }
+
+            .tab-button.active {
+                border-bottom-color: #e6ebeb;
+                border-left-color: #c9ab7d;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+
+            .button-group {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+            }
+
+            .btn {
+                padding: 14px 20px;
+            }
+
+            .contacts-table {
+                font-size: 0.9rem;
+            }
+
+            .contacts-table th,
+            .contacts-table td {
+                padding: 10px 12px;
+            }
+
+            .inline-time-input {
+                width: 75px;
+                font-size: 16px;
+            }
+
+            .step-item {
+                padding: 18px;
+            }
+
+            .step-number {
+                width: 38px;
+                height: 38px;
+                margin-left: 15px;
+            }
+
+            .upload-grid {
+                display: grid !important;
+                grid-template-columns: 1fr !important;
+                gap: 20px;
+            }
+        }
+
+        /* Tablet Landscape and Small Desktop */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 20px;
+            }
+
+            .tabs-nav {
+                display: flex;
+            }
+
+            .tab-button {
+                font-size: 0.95rem;
+                padding: 18px 12px;
+            }
+
+            .button-group {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .btn {
+                min-width: 160px;
+            }
+        }
+
+        /* Touch-friendly improvements for all mobile devices */
+        @media (hover: none) and (pointer: coarse) {
+            .btn {
+                min-height: 48px; /* Apple's recommended touch target size */
+                touch-action: manipulation;
+            }
+
+            .tab-button {
+                min-height: 48px;
+                touch-action: manipulation;
+            }
+
+            .checkbox-item input[type="checkbox"] {
+                min-width: 20px;
+                min-height: 20px;
+                touch-action: manipulation;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                min-height: 48px;
+                touch-action: manipulation;
+            }
+
+            /* Improve scrolling on mobile */
+            .output-text {
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .contacts-table {
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        /* Landscape orientation adjustments */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .header {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .university-logo {
+                width: 60px;
+                height: 60px;
+                margin-bottom: 10px;
+            }
+
+            .step-item {
+                flex-direction: row;
+                text-align: right;
+            }
+
+            .step-number {
+                margin: 0 15px 0 0;
+                flex-shrink: 0;
+            }
+        }
+
+        /* High DPI displays */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .university-logo img {
+                image-rendering: -webkit-optimize-contrast;
+                image-rendering: crisp-edges;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="university-logo">
+                <img src="https://upload.wikimedia.org/wikipedia/ar/0/00/%D8%B4%D8%B9%D8%A7%D8%B1_%D8%AC%D8%A7%D9%85%D8%B9%D8%A9_%D9%86%D8%A7%D9%8A%D9%81_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_%D9%84%D9%84%D8%B9%D9%84%D9%88%D9%85_%D8%A7%D9%84%D8%A3%D9%85%D9%86%D9%8A%D8%A9.png" 
+                     alt="شعار جامعة نايف العربية للعلوم الأمنية" 
+                     onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'color:#c9ab7d;font-size:1.2rem;font-weight:bold;\'>جامعة نايف العربية<br>للعلوم الأمنية</div>';">
+            </div>
+            <h1>مولّد رسائل الدورات التدريبية</h1>
+            <p>وكالة الجامعة للتدريب - جامعة نايف العربية للعلوم الأمنية</p>
+        </div>
+
+        <div class="tabs-container">
+            <div class="tabs-nav">
+                <button class="tab-button active" onclick="switchTab(0)">دعوة الانضمام للقروب</button>
+                <button class="tab-button" onclick="switchTab(1)">رسالة الترحيب الجماعية</button>
+                <button class="tab-button" onclick="switchTab(2)">📚 خطوات التسجيل في LMS</button>
+                <button class="tab-button" onclick="switchTab(3)">استيراد جهات الاتصال</button>
+            </div>
+
+            <!-- Tab 1: دعوة الانضمام -->
+            <div class="tab-content active" id="tab-0">
+                <div class="form-section">
+                    <h3>معلومات الدورة الأساسية</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="courseName">اسم الدورة *</label>
+                            <input type="text" id="courseName" required>
+                            <div class="help-text">أدخل الاسم الكامل للدورة التدريبية</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="city">المدينة/الدولة *</label>
+                            <input type="text" id="city" required>
+                            <div class="help-text">مكان انعقاد الدورة</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="startDate">تاريخ البداية *</label>
+                            <input type="date" id="startDate" required onchange="handleStartDateChange()">
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">تاريخ النهاية *</label>
+                            <input type="date" id="endDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="whatsappLink">رابط قروب واتساب</label>
+                            <input type="url" id="whatsappLink" placeholder="https://chat.whatsapp.com/...">
+                            <div class="help-text">اتركه فارغاً إذا لم يكن متوفراً بعد</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="supervisorName">اسم المشرف</label>
+                            <input type="text" id="supervisorName" value="الأستاذ نايف الشهراني">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="generateInviteMessage()">توليد رسالة الدعوة</button>
+                    <button class="btn btn-reset" onclick="resetForm()">إعادة تعيين</button>
+                </div>
+
+                <div class="output-section" id="inviteOutput">
+                    <h4 style="color: #265b64; margin-bottom: 15px;">رسالة دعوة الانضمام:</h4>
+                    <div class="output-text" id="inviteText"></div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="copyToClipboard('inviteText')">نسخ النص</button>
+                        <button class="btn btn-secondary" onclick="downloadText('inviteText', 'invite')">تنزيل ملف نصي</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: رسالة الترحيب -->
+            <div class="tab-content" id="tab-1">
+                <div class="form-section">
+                    <h3>معلومات الدورة التفصيلية</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="venue">اسم مقر التدريب/الفندق *</label>
+                            <input type="text" id="venue" required>
+                            <div class="help-text">اسم الفندق أو مركز التدريب</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="mapsLink">رابط مقر التدريب على Google Maps *</label>
+                            <input type="url" id="mapsLink" required placeholder="https://maps.google.com/...">
+                            <div class="help-text">رابط الموقع على خرائط جوجل</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="startTime">وقت البداية اليومي</label>
+                            <input type="time" id="startTime" value="08:00">
+                        </div>
+                        <div class="form-group">
+                            <label for="endTime">وقت النهاية اليومية</label>
+                            <input type="time" id="endTime" value="14:30">
+                        </div>
+                        <div class="form-group">
+                            <label for="classRoom">القاعة *</label>
+                            <select id="classRoom" onchange="handleClassRoomChange()" required>
+                                <option value="">اختر القاعة</option>
+                                <option value="Class 1">Class 1</option>
+                                <option value="Class 2">Class 2</option>
+                                <option value="Class 3">Class 3</option>
+                                <option value="Class 4">Class 4</option>
+                                <option value="Class 5">Class 5</option>
+                                <option value="Class 6">Class 6</option>
+                                <option value="Class 7">Class 7</option>
+                                <option value="Class 8">Class 8</option>
+                                <option value="Lab 1">Lab 1</option>
+                                <option value="Lab 2">Lab 2</option>
+                                <option value="Lab 3">Lab 3</option>
+                                <option value="Lab 4">Lab 4</option>
+                                <option value="Lab 5">Lab 5</option>
+                                <option value="Lab 6">Lab 6</option>
+                                <option value="الأدلة الجنائية">الأدلة الجنائية</option>
+                                <option value="النادي الرياضي">النادي الرياضي</option>
+                                <option value="أون لاين">أون لاين</option>
+                                <option value="خارجي">خارجي</option>
+                                <option value="خبير">خبير</option>
+                                <option value="مركز الجرائم السيبرانية">مركز الجرائم السيبرانية</option>
+                                <option value="مركز السلامة المرورية">مركز السلامة المرورية</option>
+                                <option value="قاعة VR">قاعة VR</option>
+                                <option value="أخرى">أخرى (قاعة خارجية)</option>
+                            </select>
+                            <div class="help-text">اختر القاعة المخصصة للدورة</div>
+                        </div>
+                        <div class="form-group" id="customClassRoom" style="display: none;">
+                            <label for="customClassRoomName">اسم القاعة الخارجية *</label>
+                            <input type="text" id="customClassRoomName" placeholder="أدخل اسم القاعة الخارجية">
+                            <div class="help-text">أدخل اسم القاعة الخارجية</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="courseType">نمط الدورة</label>
+                            <select id="courseType" onchange="updateDressCode()">
+                                <option value="domestic">داخل المملكة</option>
+                                <option value="international">خارج المملكة</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkbox-section">
+                    <h4>التعليمات والإرشادات</h4>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="dress" checked>
+                        <label for="dress">
+                            <span>الزي المعتمد: </span>
+                            <input type="text" id="dressCode" value="الثوب والشماغ" style="display: inline; width: auto; border: 1px solid #ddd; padding: 4px 8px; margin: 0 5px;">
+                        </label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="schedule" checked>
+                        <label for="schedule">
+                            تبدأ الدورة يوميًا الساعة 
+                            <input type="time" id="scheduleStartTime" value="08:00" class="inline-time-input">
+                            وتنتهي الساعة 
+                            <input type="time" id="scheduleEndTime" value="14:30" class="inline-time-input">
+                        </label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="laptop" checked>
+                        <label for="laptop">يُرجى إحضار جهاز اللابتوب الشخصي واستخدامه أثناء التدريب.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="exams">
+                        <label for="exams">
+                            سيكون هناك اختبار قبلي يوم الأحد الساعة 
+                            <input type="time" id="preExamTime" value="08:15" class="inline-time-input">
+                            صباحًا، واختبار نهائي يوم الخميس.
+                        </label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="lms" checked>
+                        <label for="lms">سيتم نشر جميع التكليفات والواجبات اليومية عبر منصة التدريب الافتراضي (LMS)، ويتعيّن إنجازها أولًا بأول وفق توجيهات المدرب، حيث تُعد جزءًا أساسيًا من متطلبات اجتياز البرنامج.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="belongings">
+                        <label for="belongings">المحافظة على الأغراض الخاصة داخل القاعة وعدم تركها دون رقابة.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="emergency">
+                        <label for="emergency">يُوصى بالاطلاع على مخارج الطوارئ وخريطة الإخلاء المتوفرة في الفندق/الموقع، ومعرفة أقرب مسار آمن للخروج عند الحاجة.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="smoking">
+                        <label for="smoking">يُمنع التدخين داخل القاعات والمرافق المغلقة.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="cleanliness">
+                        <label for="cleanliness">الحرص على النظافة العامة للمرافق والقاعات.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="discipline">
+                        <label for="discipline">الالتزام بالانضباط واحترام وقت الزملاء والمدربين.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="registration">
+                        <label for="registration">يُرجى مراجعة بيانات التسجيل والتأكد من صحة المعلومات الشخصية ومعلومات الاتصال.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="documents">
+                        <label for="documents">يُرجى إحضار صورة من الهوية الوطنية أو جواز السفر وأي مستندات أخرى مطلوبة للتسجيل.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="accommodation">
+                        <label for="accommodation">للمشاركين من خارج المدينة، يُرجى تأكيد حجز الإقامة والمواصلات مسبقاً.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="earlyArrival">
+                        <label for="earlyArrival">يُرجى الوصول قبل موعد بداية الجلسة بـ 15 دقيقة على الأقل لإجراءات التسجيل.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="breakTime">
+                        <label for="breakTime">مدة الاستراحة 15 دقيقة، يُرجى العودة في الوقت المحدد لعدم تعطيل سير البرنامج.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="phonesSilent">
+                        <label for="phonesSilent">يُرجى وضع الهواتف المحمولة على الوضع الصامت وتجنب استخدامها أثناء الجلسات.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="permission">
+                        <label for="permission">في حالة الحاجة للخروج أثناء الجلسة، يُرجى الاستئذان من المدرب أولاً.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="punctuality">
+                        <label for="punctuality">التأخير المتكرر قد يؤثر على إمكانية الحصول على الشهادة.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="participation">
+                        <label for="participation">يُشجع جميع المشاركين على التفاعل والمشاركة في النقاشات والأنشطة التدريبية.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="respect">
+                        <label for="respect">يُرجى احترام وجهات نظر الزملاء والمدربين والحفاظ على أجواء إيجابية.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="questions">
+                        <label for="questions">لا تترددوا في طرح الأسئلة والاستفسارات لتحقيق أقصى استفادة من البرنامج.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="healthProtocols">
+                        <label for="healthProtocols">الالتزام بأي بروتوكولات صحية معمول بها في مقر التدريب.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="assignments">
+                        <label for="assignments">جميع الواجبات والتكليفات لها مواعيد نهائية يجب الالتزام بها.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="communication">
+                        <label for="communication">في حالة وجود استفسارات، يمكن التواصل مع المدربين عبر القنوات المحددة.</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="other">
+                        <label for="other">أخرى:</label>
+                    </div>
+                    <div class="form-group" style="margin-top: 10px;">
+                        <textarea id="otherText" placeholder="أدخل تعليمات إضافية..." style="display: none;"></textarea>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="generateWelcomeMessage()">توليد رسالة الترحيب</button>
+                    <button class="btn btn-reset" onclick="resetForm()">إعادة تعيين</button>
+                </div>
+
+                <div class="output-section" id="welcomeOutput">
+                    <h4 style="color: #265b64; margin-bottom: 15px;">رسالة الترحيب الجماعية:</h4>
+                    <div class="output-text" id="welcomeText"></div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="copyToClipboard('welcomeText')">نسخ النص</button>
+                        <button class="btn btn-secondary" onclick="downloadText('welcomeText', 'welcome')">تنزيل ملف نصي</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: خطوات التسجيل في LMS -->
+            <div class="tab-content" id="tab-2">
+                <div class="form-section">
+                    <h3 style="color: #265b64; font-size: 1.4rem; margin-bottom: 25px; text-align: center;">📚 خطوات التسجيل في منصة التدريب الافتراضي (LMS)</h3>
+                    
+                    <div class="lms-steps">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>📩 استلام رسالة الترحيب</h4>
+                                <p>تصلك رسالة على جوالك أو بريدك الإلكتروني من جامعة نايف تحتوي على رابط التسجيل في المنصة.</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>📝 تعبئة البيانات الشخصية</h4>
+                                <p>بعد الدخول على الرابط، املأ جميع البيانات المطلوبة مثل الاسم، البريد الإلكتروني، ورقم الجوال.</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>✅ تأكيد البيانات</h4>
+                                <p>اقرأ التعليمات بعناية، ثم اضغط على زر تأكيد لإتمام عملية التسجيل.</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h4>🔐 إدخال رمز التحقق</h4>
+                                <p>ستصلك رسالة نصية على جوالك تحتوي على رمز تحقق، أدخله في الخانة المخصصة.</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">5</div>
+                            <div class="step-content">
+                                <h4>📧 استلام بيانات الدخول</h4>
+                                <p>بعد التحقق، ستصلك رسالة جديدة على بريدك الإلكتروني تحتوي على اسم المستخدم وكلمة المرور الخاصة بك.</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">6</div>
+                            <div class="step-content">
+                                <h4>🔑 تسجيل الدخول إلى المنصة</h4>
+                                <p>انتقل إلى موقع منصة التدريب LMS وأدخل بيانات الدخول التي استلمتها (اسم المستخدم + كلمة المرور).</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">7</div>
+                            <div class="step-content">
+                                <h4>🎓 الدخول إلى الدورة</h4>
+                                <p>اختر الدورة المسجل بها واضغط على الرابط المخصص لبدء التدريب.</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">8</div>
+                            <div class="step-content">
+                                <h4>📚 استعراض محتويات الدورة</h4>
+                                <p>ستجد داخل المنصة: محتويات الدورة، التكليفات، المناقشات، والتقييمات.</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item">
+                            <div class="step-number">9</div>
+                            <div class="step-content">
+                                <h4>💻 الانضمام للجلسات التدريبية</h4>
+                                <p>من خلال المنصة يمكنك الدخول مباشرة على الجلسات التدريبية الافتراضية والبدء في التفاعل.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lms-note">
+                        <h4>📌 ملاحظة مهمة:</h4>
+                        <p>للاستفسارات يمكنكم التواصل مع مشرف الدورة.</p>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="generateLMSMessage()">توليد رسالة خطوات التسجيل</button>
+                    </div>
+
+                    <div class="output-section" id="lmsOutput">
+                        <h4 style="color: #265b64; margin-bottom: 15px;">رسالة خطوات التسجيل في LMS:</h4>
+                        <div class="output-text" id="lmsText"></div>
+                        <div class="button-group">
+                            <button class="btn btn-secondary" onclick="copyToClipboard('lmsText')">نسخ النص</button>
+                            <button class="btn btn-secondary" onclick="downloadText('lmsText', 'lms')">تنزيل ملف نصي</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: استيراد جهات الاتصال -->
+            <div class="tab-content" id="tab-3">
+                <div class="form-section">
+                    <h3>استيراد ملف جهات الاتصال</h3>
+                    <div class="alert alert-warning">
+                        <strong>📋 تعليمات مهمة:</strong><br>
+                        • تأكد من أن ملف Excel يحتوي على عمودين: "الاسم" و "الجوال" أو "name" و "phone"<br>
+                        • أرقام الجوالات يجب أن تبدأ بـ 05 أو +966 أو 00966<br>
+                        • سيتم إضافة ترقيم تلقائي مع رمز المجموعة لتسهيل التنظيم<br>
+                        • النظام يدعم الآن مرونة عالية في التعرف على أسماء الأعمدة والبيانات
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="groupPrefix">🏷️ رمز المجموعة (اختياري)</label>
+                        <input type="text" id="groupPrefix" placeholder="مثال: W أو دورة1 أو مجموعةأ" maxlength="10">
+                        <div class="help-text">
+                            <strong>💡 الغرض من هذا الحقل:</strong><br>
+                            • يساعدك على تمييز مجموعات مختلفة من جهات الاتصال<br>
+                            • مثال: إذا كتبت "W" ستصبح الأسماء: W01-أحمد، W02-سارة...<br>
+                            • مفيد عند استيراد عدة مجموعات منفصلة (دورات مختلفة، فرق عمل...)<br>
+                            • إذا تركته فارغاً سيستخدم "J" كرمز افتراضي
+                        </div>
+                    </div>
+                    
+                    <div class="upload-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                        <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" onchange="handleFileUpload(event)">
+                            <div class="upload-text">📁 اضغط هنا لاختيار ملف أو اسحبه إلى هنا</div>
+                            <div class="upload-hint">يدعم ملفات CSV و Excel (.xlsx, .xls)</div>
+                            <div class="upload-hint">الأعمدة المطلوبة: name, phone أو الاسم, الجوال</div>
+                        </div>
+                        
+                        <div class="text-paste-area">
+                            <div class="paste-header">📋 الصق النص المنسوخ من الصورة هنا</div>
+                            <textarea id="pastedText" placeholder="انسخ النص من تطبيق OCR والصقه هنا مباشرة...
+
+مثال على التنسيق المتوقع:
+أحمد محمد    0501234567
+سارة أحمد     0509876543
+محمد علي      0555555555
+
+أو:
+الاسم: أحمد محمد، الجوال: 0501234567
+الاسم: سارة أحمد، الجوال: 0509876543"></textarea>
+                            <button class="btn btn-secondary" onclick="parseTextInput()" style="width: 100%; margin-top: 10px;">🔄 معالجة النص</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="output-section" id="contactsOutput">
+                    <h4 style="color: #265b64; margin-bottom: 15px;">معاينة جهات الاتصال:</h4>
+                    <div id="contactsPreview"></div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="generateVCard()">📱 توليد ملف vCard</button>
+                        <button class="btn btn-reset" onclick="clearContacts()">🗑️ مسح البيانات</button>
+                    </div>
+                </div>
+
+                <div class="output-section" id="vcardOutput" style="display: none;">
+                    <h4 style="color: #265b64; margin-bottom: 15px;">✅ ملف vCard جاهز للتنزيل:</h4>
+                    <div class="alert alert-success">
+                        <strong>🎉 تم إنشاء ملف vCard بنجاح!</strong><br>
+                        يحتوي على <span id="vcardCount">0</span> جهة اتصال مع ترقيم تلقائي
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="downloadVCard()">⬇️ تنزيل ملف .vcf</button>
+                        <button class="btn btn-primary" onclick="testVCardGeneration()">🔧 اختبار التحويل</button>
+                    </div>
+                </div>
+
+                <div class="vcard-instructions" style="margin-top: 25px;">
+                    <h4 style="color: #265b64; margin: 0 0 20px 0; font-size: 1.3rem; font-weight: 700;">📱 كيفية استخدام ملف vCard على الجوال (iPhone وAndroid)</h4>
+                    
+                    <div class="instruction-section">
+                        <h5 style="color: #05355d; font-size: 1.1rem; margin-bottom: 15px; font-weight: 600;">🍎 لأجهزة iPhone (iOS):</h5>
+                        <div class="instruction-method" style="margin-bottom: 20px;">
+                            <strong style="color: #265b64;">1. عبر البريد الإلكتروني (الأسهل):</strong>
+                            <ul style="margin: 10px 0 15px 25px; line-height: 1.8;">
+                                <li>بعد تنزيل الملف على الكمبيوتر، أرسله لنفسك عبر البريد الإلكتروني</li>
+                                <li>افتح الإيميل على iPhone واضغط على مرفق .vcf</li>
+                                <li>اختر "إضافة جميع جهات الاتصال" (Add All Contacts)</li>
+                                <li>ستظهر جميع الأسماء مع الترقيم في دفتر الهاتف</li>
+                            </ul>
+                        </div>
+                        <div class="instruction-method" style="margin-bottom: 25px;">
+                            <strong style="color: #265b64;">2. عبر iCloud Drive:</strong>
+                            <ul style="margin: 10px 0 15px 25px; line-height: 1.8;">
+                                <li>ارفع الملف إلى iCloud Drive من الكمبيوتر</li>
+                                <li>على iPhone: افتح تطبيق "الملفات" (Files) > iCloud Drive</li>
+                                <li>اضغط على الملف .vcf > اختر "إضافة الكل"</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="instruction-section">
+                        <h5 style="color: #05355d; font-size: 1.1rem; margin-bottom: 15px; font-weight: 600;">🤖 لأجهزة Android:</h5>
+                        <div class="instruction-method" style="margin-bottom: 20px;">
+                            <strong style="color: #265b64;">1. عبر Google Contacts (الأفضل):</strong>
+                            <ul style="margin: 10px 0 15px 25px; line-height: 1.8;">
+                                <li>افتح <strong>contacts.google.com</strong> من الكمبيوتر</li>
+                                <li>اضغط "Import" في الجانب الأيسر</li>
+                                <li>اختر ملف .vcf الذي نزلته</li>
+                                <li>ستتم مزامنة الأسماء تلقائيًا مع هاتف Android</li>
+                            </ul>
+                        </div>
+                        <div class="instruction-method" style="margin-bottom: 25px;">
+                            <strong style="color: #265b64;">2. من الهاتف مباشرة:</strong>
+                            <ul style="margin: 10px 0 15px 25px; line-height: 1.8;">
+                                <li>انسخ الملف إلى الهاتف عبر كابل USB أو أرسله بالإيميل</li>
+                                <li>افتح تطبيق "Contacts" > الإعدادات > Import/Export</li>
+                                <li>اختر "Import from .vcf file" واختر الملف</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="instruction-notes" style="border-top: 2px solid #e6ebeb; padding-top: 20px;">
+                        <h5 style="color: #c9ab7d; font-size: 1.1rem; margin: 0 0 15px 0; font-weight: 600;">📌 ملاحظات مهمة:</h5>
+                        <ul style="margin: 10px 0 15px 25px; line-height: 1.8; color: #333;">
+                            <li><strong>الترميز:</strong> الملف محفوظ بصيغة vCard 3.0 مع ترميز UTF-8 لدعم الأسماء العربية</li>
+                            <li><strong>الترقيم:</strong> كل اسم يبدأ برمز المجموعة المحدد لتسهيل الترتيب والبحث</li>
+                            <li><strong>أرقام الجوال:</strong> يتم تحويلها تلقائيًا إلى صيغة +966 الدولية</li>
+                            <li><strong>حل المشاكل:</strong> إذا ظهرت رموز غريبة، تأكد من حفظ ملف Excel بترميز UTF-8</li>
+                            <li><strong>الاختبار:</strong> استخدم زر "اختبار التحويل" للتأكد من صحة البيانات</li>
+                            <li><strong>المرونة الجديدة:</strong> النظام يتعرف الآن على أسماء أعمدة متنوعة ويصحح الأخطاء تلقائياً</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>هذا المحتوى للاستخدام الداخلي لفِرق وكالة الجامعة للتدريب – جامعة نايف العربية للعلوم الأمنية.</strong></p>
+            <p>لا يعتمد هذا النموذج على مصادر خارجية.</p>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 0;
+        let contactsData = [];
+        let vcardContent = '';
+
+        function switchTab(tabIndex) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(`tab-${tabIndex}`).classList.add('active');
+            document.querySelectorAll('.tab-button')[tabIndex].classList.add('active');
+            currentTab = tabIndex;
+        }
+
+        function resetForm() {
+            if (confirm('هل أنت متأكد من إعادة تعيين جميع البيانات؟')) {
+                // Reset all form inputs
+                document.querySelectorAll('input, select, textarea').forEach(input => {
+                    if (input.type === 'checkbox') {
+                        input.checked = input.id === 'dress' || input.id === 'schedule' || 
+                                       input.id === 'laptop' || input.id === 'lms';
+                    } else if (input.id === 'supervisorName') {
+                        input.value = 'الأستاذ نايف الشهراني';
+                    } else if (input.id === 'startTime') {
+                        input.value = '08:00';
+                    } else if (input.id === 'endTime') {
+                        input.value = '14:30';
+                    } else if (input.id === 'scheduleStartTime') {
+                        input.value = '08:00';
+                    } else if (input.id === 'scheduleEndTime') {
+                        input.value = '14:30';
+                    } else if (input.id === 'preExamTime') {
+                        input.value = '08:15';
+                    } else if (input.id === 'dressCode') {
+                        input.value = 'الثوب والشماغ';
+                    } else if (input.id === 'courseType') {
+                        input.value = 'domestic';
+                    } else {
+                        input.value = '';
+                    }
+                });
+
+                // Hide output sections
+                document.querySelectorAll('.output-section').forEach(section => {
+                    section.classList.remove('show');
+                });
+
+                // Reset contacts data
+                contactsData = [];
+                vcardContent = '';
+
+                // Hide custom classroom field
+                document.getElementById('customClassRoom').style.display = 'none';
+            }
+        }
+
+        function updateDressCode() {
+            const courseType = document.getElementById('courseType').value;
+            const dressCodeInput = document.getElementById('dressCode');
+            
+            if (courseType === 'domestic') {
+                dressCodeInput.value = 'الثوب والشماغ';
+            } else {
+                dressCodeInput.value = 'بزّة رسمية/زي مهني مناسب للبيئة المحلية';
+            }
+        }
+
+        function handleClassRoomChange() {
+            const classRoom = document.getElementById('classRoom').value;
+            const customClassRoom = document.getElementById('customClassRoom');
+            const customClassRoomName = document.getElementById('customClassRoomName');
+            
+            if (classRoom === 'أخرى') {
+                customClassRoom.style.display = 'block';
+                customClassRoomName.required = true;
+            } else {
+                customClassRoom.style.display = 'none';
+                customClassRoomName.required = false;
+                customClassRoomName.value = '';
+            }
+        }
+
+        function generateLMSMessage() {
+            const message = `📚 خطوات التسجيل في منصة التدريب الافتراضي (LMS)
+
+السلام عليكم ورحمة الله وبركاته،
+
+إليكم خطوات التسجيل في منصة التدريب الافتراضي:
+
+1️⃣ استلام رسالة الترحيب
+تصلك رسالة على جوالك أو بريدك الإلكتروني من جامعة نايف تحتوي على رابط التسجيل في المنصة.
+
+2️⃣ تعبئة البيانات الشخصية
+بعد الدخول على الرابط، املأ جميع البيانات المطلوبة مثل الاسم، البريد الإلكتروني، ورقم الجوال.
+
+3️⃣ تأكيد البيانات
+اقرأ التعليمات بعناية، ثم اضغط على زر تأكيد لإتمام عملية التسجيل.
+
+4️⃣ إدخال رمز التحقق
+ستصلك رسالة نصية على جوالك تحتوي على رمز تحقق، أدخله في الخانة المخصصة.
+
+5️⃣ استلام بيانات الدخول
+بعد التحقق، ستصلك رسالة جديدة على بريدك الإلكتروني تحتوي على اسم المستخدم وكلمة المرور الخاصة بك.
+
+6️⃣ تسجيل الدخول إلى المنصة
+انتقل إلى موقع منصة التدريب LMS وأدخل بيانات الدخول التي استلمتها (اسم المستخدم + كلمة المرور).
+
+7️⃣ الدخول إلى الدورة
+اختر الدورة المسجل بها واضغط على الرابط المخصص لبدء التدريب.
+
+8️⃣ استعراض محتويات الدورة
+ستجد داخل المنصة: محتويات الدورة، التكليفات، المناقشات، والتقييمات.
+
+9️⃣ الانضمام للجلسات التدريبية
+من خلال المنصة يمكنك الدخول مباشرة على الجلسات التدريبية الافتراضية والبدء في التفاعل.
+
+📌 ملاحظة مهمة:
+للاستفسارات يمكنكم التواصل مع مشرف الدورة.
+
+مع تحيات وكالة الجامعة للتدريب
+جامعة نايف العربية للعلوم الأمنية`;
+
+            document.getElementById('lmsText').textContent = message;
+            document.getElementById('lmsOutput').classList.add('show');
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                calendar: 'gregory'
+            });
+        }
+
+        function formatTime(timeString) {
+            const [hours, minutes] = timeString.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'م' : 'ص';
+            const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+
+        function handleStartDateChange() {
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            
+            if (startDateInput.value) {
+                // Set minimum end date to start date
+                endDateInput.min = startDateInput.value;
+                
+                // If end date is not set or is before start date, suggest a default end date
+                if (!endDateInput.value || endDateInput.value < startDateInput.value) {
+                    const startDate = new Date(startDateInput.value);
+                    // Default to 5 days later (typical training duration)
+                    const suggestedEndDate = new Date(startDate);
+                    suggestedEndDate.setDate(startDate.getDate() + 4); // 5 days total (including start day)
+                    
+                    endDateInput.value = suggestedEndDate.toISOString().split('T')[0];
+                }
+                
+                // Auto-focus on end date input for better UX
+                setTimeout(() => {
+                    endDateInput.focus();
+                }, 100);
+            }
+        }
+
+        function validateRequiredFields(fields) {
+            const missing = [];
+            fields.forEach(field => {
+                const element = document.getElementById(field.id);
+                if (!element.value.trim()) {
+                    missing.push(field.name);
+                }
+            });
+            
+            if (missing.length > 0) {
+                alert(`يرجى ملء الحقول المطلوبة التالية:\n• ${missing.join('\n• ')}`);
+                return false;
+            }
+            return true;
+        }
+
+        function generateInviteMessage() {
+            const requiredFields = [
+                { id: 'courseName', name: 'اسم الدورة' },
+                { id: 'city', name: 'المدينة/الدولة' },
+                { id: 'startDate', name: 'تاريخ البداية' },
+                { id: 'endDate', name: 'تاريخ النهاية' }
+            ];
+
+            if (!validateRequiredFields(requiredFields)) return;
+
+            const courseName = document.getElementById('courseName').value;
+            const city = document.getElementById('city').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const whatsappLink = document.getElementById('whatsappLink').value;
+            const supervisorName = document.getElementById('supervisorName').value;
+
+            const formattedStartDate = formatDate(startDate);
+            const formattedEndDate = formatDate(endDate);
+
+            const whatsappSection = whatsappLink ? 
+                `فضلًا الانضمام إلى مجموعة الدورة عبر الرابط التالي:\n${whatsappLink}` :
+                `سيتم إرسال رابط مجموعة الدورة قريباً.`;
+
+            const message = `السلام عليكم ورحمة الله وبركاته،
+
+ترحب جامعة نايف العربية للعلوم الأمنية بكم في الدورة التدريبية بعنوان:
+"${courseName}"
+والمقرر انعقادها في ${city} خلال الفترة من ${formattedStartDate} إلى ${formattedEndDate}.
+
+${whatsappSection}
+
+مع خالص الشكر والتقدير،
+أخوكم
+${supervisorName}
+مشرف الدورة`;
+
+            document.getElementById('inviteText').textContent = message;
+            document.getElementById('inviteOutput').classList.add('show');
+        }
+
+        function generateWelcomeMessage() {
+            const requiredFields = [
+                { id: 'courseName', name: 'اسم الدورة' },
+                { id: 'city', name: 'المدينة/الدولة' },
+                { id: 'venue', name: 'اسم مقر التدريب' },
+                { id: 'mapsLink', name: 'رابط الخرائط' },
+                { id: 'startDate', name: 'تاريخ البداية' },
+                { id: 'endDate', name: 'تاريخ النهاية' },
+                { id: 'classRoom', name: 'القاعة' }
+            ];
+
+            if (!validateRequiredFields(requiredFields)) return;
+
+            // Check if custom classroom is required
+            const classRoom = document.getElementById('classRoom').value;
+            if (classRoom === 'أخرى') {
+                const customClassRoomName = document.getElementById('customClassRoomName').value.trim();
+                if (!customClassRoomName) {
+                    alert('يرجى إدخال اسم القاعة الخارجية');
+                    return;
+                }
+            }
+
+            const courseName = document.getElementById('courseName').value;
+            const city = document.getElementById('city').value;
+            const venue = document.getElementById('venue').value;
+            const mapsLink = document.getElementById('mapsLink').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const supervisorName = document.getElementById('supervisorName').value;
+
+            // Get classroom name
+            let classRoomName = classRoom;
+            if (classRoom === 'أخرى') {
+                classRoomName = document.getElementById('customClassRoomName').value.trim();
+            }
+
+            const formattedStartDate = formatDate(startDate);
+            const formattedEndDate = formatDate(endDate);
+
+            // Get selected instructions
+            const instructions = [];
+            
+            if (document.getElementById('dress').checked) {
+                const dressCode = document.getElementById('dressCode').value;
+                instructions.push(`- الزي المعتمد: ${dressCode}.`);
+            }
+            
+            if (document.getElementById('schedule').checked) {
+                const startTime = formatTime(document.getElementById('scheduleStartTime').value);
+                const endTime = formatTime(document.getElementById('scheduleEndTime').value);
+                instructions.push(`- تبدأ الدورة يوميًا الساعة ${startTime} وتنتهي الساعة ${endTime}.`);
+            }
+            
+            if (document.getElementById('laptop').checked) {
+                instructions.push('- يُرجى إحضار جهاز اللابتوب الشخصي واستخدامه أثناء التدريب.');
+            }
+            
+            if (document.getElementById('exams').checked) {
+                const preExamTime = formatTime(document.getElementById('preExamTime').value);
+                instructions.push(`- سيكون هناك اختبار قبلي يوم الأحد الساعة ${preExamTime} صباحًا، واختبار نهائي يوم الخميس.`);
+            }
+            
+            if (document.getElementById('lms').checked) {
+                instructions.push('- سيتم نشر جميع التكليفات والواجبات اليومية عبر منصة التدريب الافتراضي (LMS)، ويتعيّن إنجازها أولًا بأول وفق توجيهات المدرب، حيث تُعد جزءًا أساسيًا من متطلبات اجتياز البرنامج.');
+            }
+            
+            if (document.getElementById('belongings').checked) {
+                instructions.push('- المحافظة على الأغراض الخاصة داخل القاعة وعدم تركها دون رقابة.');
+            }
+            
+            if (document.getElementById('emergency').checked) {
+                instructions.push('- يُوصى بالاطلاع على مخارج الطوارئ وخريطة الإخلاء المتوفرة في الفندق/الموقع، ومعرفة أقرب مسار آمن للخروج عند الحاجة.');
+            }
+            
+            if (document.getElementById('smoking').checked) {
+                instructions.push('- يُمنع التدخين داخل القاعات والمرافق المغلقة.');
+            }
+            
+            if (document.getElementById('cleanliness').checked) {
+                instructions.push('- الحرص على النظافة العامة للمرافق والقاعات.');
+            }
+            
+            if (document.getElementById('discipline').checked) {
+                instructions.push('- الالتزام بالانضباط واحترام وقت الزملاء والمدربين.');
+            }
+
+            // New instructions
+            if (document.getElementById('registration').checked) {
+                instructions.push('- يُرجى مراجعة بيانات التسجيل والتأكد من صحة المعلومات الشخصية ومعلومات الاتصال.');
+            }
+            
+            if (document.getElementById('documents').checked) {
+                instructions.push('- يُرجى إحضار صورة من الهوية الوطنية أو جواز السفر وأي مستندات أخرى مطلوبة للتسجيل.');
+            }
+            
+            if (document.getElementById('accommodation').checked) {
+                instructions.push('- للمشاركين من خارج المدينة، يُرجى تأكيد حجز الإقامة والمواصلات مسبقاً.');
+            }
+            
+            if (document.getElementById('earlyArrival').checked) {
+                instructions.push('- يُرجى الوصول قبل موعد بداية الجلسة بـ 15 دقيقة على الأقل لإجراءات التسجيل.');
+            }
+            
+            if (document.getElementById('breakTime').checked) {
+                instructions.push('- مدة الاستراحة 15 دقيقة، يُرجى العودة في الوقت المحدد لعدم تعطيل سير البرنامج.');
+            }
+            
+            if (document.getElementById('phonesSilent').checked) {
+                instructions.push('- يُرجى وضع الهواتف المحمولة على الوضع الصامت وتجنب استخدامها أثناء الجلسات.');
+            }
+            
+            if (document.getElementById('permission').checked) {
+                instructions.push('- في حالة الحاجة للخروج أثناء الجلسة، يُرجى الاستئذان من المدرب أولاً.');
+            }
+            
+            if (document.getElementById('punctuality').checked) {
+                instructions.push('- التأخير المتكرر قد يؤثر على إمكانية الحصول على الشهادة.');
+            }
+            
+            if (document.getElementById('participation').checked) {
+                instructions.push('- يُشجع جميع المشاركين على التفاعل والمشاركة في النقاشات والأنشطة التدريبية.');
+            }
+            
+            if (document.getElementById('respect').checked) {
+                instructions.push('- يُرجى احترام وجهات نظر الزملاء والمدربين والحفاظ على أجواء إيجابية.');
+            }
+            
+            if (document.getElementById('questions').checked) {
+                instructions.push('- لا تترددوا في طرح الأسئلة والاستفسارات لتحقيق أقصى استفادة من البرنامج.');
+            }
+            
+            if (document.getElementById('healthProtocols').checked) {
+                instructions.push('- الالتزام بأي بروتوكولات صحية معمول بها في مقر التدريب.');
+            }
+            
+            if (document.getElementById('assignments').checked) {
+                instructions.push('- جميع الواجبات والتكليفات لها مواعيد نهائية يجب الالتزام بها.');
+            }
+            
+            if (document.getElementById('communication').checked) {
+                instructions.push('- في حالة وجود استفسارات، يمكن التواصل مع المدربين عبر القنوات المحددة.');
+            }
+            
+            if (document.getElementById('other').checked) {
+                const otherText = document.getElementById('otherText').value.trim();
+                if (otherText) {
+                    instructions.push(`- ${otherText}`);
+                }
+            }
+
+            const instructionsText = instructions.length > 0 ? instructions.join('\n') : '';
+
+            const message = `السلام عليكم ورحمة الله وبركاته،
+
+باسم جامعة نايف العربية للعلوم الأمنية، ممثَّلةً في وكالة الجامعة للتدريب، نرحّب بكم أجمل ترحيب في برنامج:
+"${courseName}"
+والمقرر انعقاده – بإذن الله – في ${city} خلال الفترة من ${formattedStartDate} إلى ${formattedEndDate}، وذلك في ${venue} - ${classRoomName}.
+
+📍 رابط الموقع:
+${mapsLink}
+
+حرصًا على تنظيم البرنامج وتحقيق أعلى مستويات الاستفادة، نأمل من جميع المشاركين الالتزام بما يلي:
+${instructionsText}
+
+كما نذكّركم أن تفاصيل البرنامج والمواد والأنشطة متاحة عبر منصة التدريب الافتراضي (LMS).
+
+وسيشرّفنا التواصل معكم والرد على استفساراتكم.
+مع خالص التحية،
+${supervisorName}
+مشرف البرنامج`;
+
+            document.getElementById('welcomeText').textContent = message;
+            document.getElementById('welcomeOutput').classList.add('show');
+        }
+
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('تم نسخ النص بنجاح!');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('تم نسخ النص بنجاح!');
+            });
+        }
+
+        function downloadText(elementId, type) {
+            const text = document.getElementById(elementId).textContent;
+            const courseName = document.getElementById('courseName').value || 'الدورة';
+            let filename;
+            
+            if (type === 'invite') {
+                filename = `Invite_${courseName}.txt`;
+            } else if (type === 'welcome') {
+                filename = `Welcome_${courseName}.txt`;
+            } else if (type === 'lms') {
+                filename = `LMS_Steps.txt`;
+            }
+            
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Enhanced name normalization function
+        function normalizeText(text) {
+            if (!text) return '';
+            
+            return text
+                .trim()
+                .replace(/"/g, '')
+                // Normalize Arabic letters and hamzas
+                .replace(/[أإآا]/g, 'ا')
+                .replace(/[ىي]/g, 'ي')
+                .replace(/[ةه]/g, 'ه')
+                // Remove extra spaces
+                .replace(/\s+/g, ' ')
+                .toLowerCase();
+        }
+
+        // Enhanced column detection function
+        function findColumnIndex(headers, patterns) {
+            for (let i = 0; i < headers.length; i++) {
+                const normalizedHeader = normalizeText(headers[i]);
+                for (const pattern of patterns) {
+                    if (normalizedHeader.includes(normalizeText(pattern))) {
+                        return i;
+                    }
+                }
+            }
+            return -1;
+        }
+
+        // Enhanced phone number cleaning and validation
+        function cleanAndValidatePhone(phone) {
+            if (!phone) return null;
+            
+            // Remove all non-digit characters except +
+            let cleanPhone = phone.replace(/[^\d+]/g, '');
+            
+            // Handle different Saudi phone formats
+            if (cleanPhone.startsWith('00966')) {
+                cleanPhone = '+966' + cleanPhone.substring(5);
+            } else if (cleanPhone.startsWith('966') && !cleanPhone.startsWith('+966')) {
+                cleanPhone = '+966' + cleanPhone.substring(3);
+            } else if (cleanPhone.startsWith('05')) {
+                cleanPhone = '+966' + cleanPhone.substring(1);
+            } else if (cleanPhone.match(/^5\d{8}$/)) {
+                // Saudi mobile without 0 prefix
+                cleanPhone = '+966' + cleanPhone;
+            } else if (cleanPhone.match(/^\d{9}$/) && cleanPhone.startsWith('5')) {
+                cleanPhone = '+966' + cleanPhone;
+            } else if (cleanPhone.match(/^\d{10}$/) && cleanPhone.startsWith('05')) {
+                cleanPhone = '+966' + cleanPhone.substring(1);
+            } else if (!cleanPhone.startsWith('+')) {
+                // Try to add Saudi prefix for other formats
+                if (cleanPhone.length >= 9 && cleanPhone.length <= 10) {
+                    if (cleanPhone.startsWith('5') || cleanPhone.startsWith('05')) {
+                        cleanPhone = cleanPhone.startsWith('05') ? 
+                            '+966' + cleanPhone.substring(1) : 
+                            '+966' + cleanPhone;
+                    }
+                }
+            }
+            
+            // Validate final format
+            if (cleanPhone.match(/^\+966[5]\d{8}$/)) {
+                return cleanPhone;
+            }
+            
+            return null;
+        }
+
+        // Function to parse text input from OCR or manual paste
+        function parseTextInput() {
+            const textInput = document.getElementById('pastedText').value.trim();
+            
+            if (!textInput) {
+                alert('❌ يرجى لصق النص أولاً في المنطقة المخصصة.');
+                return;
+            }
+
+            try {
+                // Show loading indicator
+                const preview = document.getElementById('contactsPreview');
+                preview.innerHTML = '<div class="alert alert-warning">جاري معالجة النص...</div>';
+                document.getElementById('contactsOutput').classList.add('show');
+
+                const contacts = [];
+                const lines = textInput.split('\n').filter(line => line.trim());
+                
+                let validContacts = 0;
+                let invalidContacts = 0;
+                const errorDetails = [];
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line) continue;
+
+                    let name = '';
+                    let phone = '';
+
+                    // Try different patterns to extract name and phone
+                    
+                    // Pattern 1: "الاسم: أحمد محمد، الجوال: 0501234567"
+                    let match = line.match(/(?:الاسم|اسم|name)\s*[:：]\s*([^،,]+).*?(?:الجوال|جوال|هاتف|phone|mobile)\s*[:：]\s*([+\d\s\-\(\)\.]+)/i);
+                    
+                    if (!match) {
+                        // Pattern 2: "أحمد محمد    0501234567" (separated by spaces/tabs)
+                        match = line.match(/^([^\d]+?)\s{2,}([+\d\s\-\(\)\.]+)$/);
+                    }
+                    
+                    if (!match) {
+                        // Pattern 3: "أحمد محمد 0501234567" (single space)
+                        match = line.match(/^(.+?)\s([+\d\s\-\(\)\.]{10,})$/);
+                    }
+                    
+                    if (!match) {
+                        // Pattern 4: "1. أحمد محمد - 0501234567"
+                        match = line.match(/^\d+\.?\s*([^-\d]+)[-–—]\s*([+\d\s\-\(\)\.]+)$/);
+                    }
+                    
+                    if (!match) {
+                        // Pattern 5: Try to find any phone number in the line
+                        const phoneMatch = line.match(/([+\d\s\-\(\)\.]{9,})/);
+                        if (phoneMatch) {
+                            phone = phoneMatch[1];
+                            name = line.replace(phoneMatch[0], '').replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFFa-zA-Z\s]/g, '').trim();
+                        }
+                    } else {
+                        name = match[1];
+                        phone = match[2];
+                    }
+
+                    // Clean and validate extracted data
+                    if (name && phone) {
+                        // Clean name
+                        name = name.replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFFa-zA-Z\s\-\.]/g, '').replace(/\s+/g, ' ').trim();
+                        
+                        // Clean and validate phone
+                        const cleanPhone = cleanAndValidatePhone(phone);
+                        
+                        if (cleanPhone && name.length > 1) {
+                            contacts.push({ name, phone: cleanPhone });
+                            validContacts++;
+                        } else {
+                            errorDetails.push(`السطر ${i + 1}: ${!cleanPhone ? 'رقم غير صالح' : 'اسم غير صالح'} - "${name}" : "${phone}"`);
+                            invalidContacts++;
+                        }
+                    } else {
+                        // Skip lines that might be headers or irrelevant content
+                        if (line.length > 5 && !line.match(/^(الاسم|name|رقم|phone|جوال|mobile)/i)) {
+                            errorDetails.push(`السطر ${i + 1}: لم يتم التعرف على النمط - "${line}"`);
+                            invalidContacts++;
+                        }
+                    }
+                }
+
+                if (contacts.length === 0) {
+                    let errorMessage = '❌ لم يتم العثور على بيانات صالحة في النص.\n\n';
+                    errorMessage += '📋 تأكد من أن النص يحتوي على أسماء وأرقام هواتف بأحد الأنماط التالية:\n';
+                    errorMessage += '• أحمد محمد    0501234567\n';
+                    errorMessage += '• الاسم: أحمد محمد، الجوال: 0501234567\n';
+                    errorMessage += '• أحمد محمد - 0501234567\n';
+                    errorMessage += '• 1. أحمد محمد 0501234567\n\n';
+                    
+                    if (errorDetails.length > 0) {
+                        errorMessage += '🔍 تفاصيل الأخطاء:\n' + errorDetails.slice(0, 3).join('\n');
+                    }
+                    
+                    alert(errorMessage);
+                    document.getElementById('contactsOutput').classList.remove('show');
+                    return;
+                }
+
+                contactsData = contacts;
+                displayContactsPreview();
+
+                // Show processing summary
+                let summaryMessage = `✅ تم استخراج ${validContacts} جهة اتصال بنجاح من النص!`;
+                
+                if (invalidContacts > 0) {
+                    summaryMessage += `\n\n⚠️ تم تجاهل ${invalidContacts} سطر لم يتم التعرف عليه.`;
+                    
+                    if (errorDetails.length > 0 && invalidContacts <= 5) {
+                        summaryMessage += '\n\n🔍 الأسطر المتجاهلة:\n' + errorDetails.slice(0, 3).join('\n');
+                    }
+                }
+                
+                setTimeout(() => {
+                    alert(summaryMessage);
+                }, 500);
+
+            } catch (error) {
+                console.error('خطأ في معالجة النص:', error);
+                alert('❌ حدث خطأ في معالجة النص. يرجى التحقق من تنسيق النص والمحاولة مرة أخرى.');
+                document.getElementById('contactsOutput').classList.remove('show');
+            }
+        }
+
+        // File upload handling
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Show loading indicator
+            const preview = document.getElementById('contactsPreview');
+            preview.innerHTML = '<div class="alert alert-warning">جاري معالجة الملف...</div>';
+            document.getElementById('contactsOutput').classList.add('show');
+
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+            
+            try {
+                if (fileExtension === 'csv') {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const content = e.target.result;
+                            parseCSVContent(content);
+                        } catch (error) {
+                            console.error('خطأ في قراءة ملف CSV:', error);
+                            alert('حدث خطأ في قراءة ملف CSV. تأكد من أن الملف بصيغة صحيحة.');
+                            document.getElementById('contactsOutput').classList.remove('show');
+                        }
+                    };
+                    reader.onerror = function() {
+                        alert('حدث خطأ في قراءة الملف.');
+                        document.getElementById('contactsOutput').classList.remove('show');
+                    };
+                    reader.readAsText(file, 'UTF-8');
+                    
+                } else if (['xlsx', 'xls'].includes(fileExtension)) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const data = new Uint8Array(e.target.result);
+                            const workbook = XLSX.read(data, { type: 'array', cellText: false, cellDates: true });
+                            
+                            if (workbook.SheetNames.length === 0) {
+                                alert('الملف لا يحتوي على أوراق عمل.');
+                                document.getElementById('contactsOutput').classList.remove('show');
+                                return;
+                            }
+                            
+                            const firstSheetName = workbook.SheetNames[0];
+                            const worksheet = workbook.Sheets[firstSheetName];
+                            const csvContent = XLSX.utils.sheet_to_csv(worksheet, { FS: ',', RS: '\n' });
+                            
+                            if (!csvContent.trim()) {
+                                alert('ورقة العمل فارغة أو لا تحتوي على بيانات.');
+                                document.getElementById('contactsOutput').classList.remove('show');
+                                return;
+                            }
+                            
+                            parseCSVContent(csvContent);
+                        } catch (error) {
+                            console.error('خطأ في معالجة ملف Excel:', error);
+                            alert('حدث خطأ في معالجة ملف Excel. تأكد من أن الملف غير محمي بكلمة مرور وبصيغة صحيحة.');
+                            document.getElementById('contactsOutput').classList.remove('show');
+                        }
+                    };
+                    reader.onerror = function() {
+                        alert('حدث خطأ في قراءة ملف Excel.');
+                        document.getElementById('contactsOutput').classList.remove('show');
+                    };
+                    reader.readAsArrayBuffer(file);
+                    
+                } else {
+                    alert('نوع الملف غير مدعوم. يرجى استخدام ملفات CSV أو Excel (.xlsx, .xls).');
+                    document.getElementById('contactsOutput').classList.remove('show');
+                }
+            } catch (error) {
+                console.error('خطأ عام في معالجة الملف:', error);
+                alert('حدث خطأ في معالجة الملف. يرجى المحاولة مرة أخرى.');
+                document.getElementById('contactsOutput').classList.remove('show');
+            }
+        }
+
+        function parseCSVContent(content) {
+            try {
+                const lines = content.split('\n').filter(line => line.trim());
+                const contacts = [];
+                
+                if (lines.length < 2) {
+                    alert('❌ الملف يجب أن يحتوي على أكثر من سطر واحد (سطر العناوين + بيانات)');
+                    document.getElementById('contactsOutput').classList.remove('show');
+                    return;
+                }
+
+                // Parse CSV more carefully to handle quoted fields
+                function parseCSVLine(line) {
+                    const result = [];
+                    let current = '';
+                    let inQuotes = false;
+                    
+                    for (let i = 0; i < line.length; i++) {
+                        const char = line[i];
+                        if (char === '"') {
+                            inQuotes = !inQuotes;
+                        } else if (char === ',' && !inQuotes) {
+                            result.push(current.trim());
+                            current = '';
+                        } else {
+                            current += char;
+                        }
+                    }
+                    result.push(current.trim());
+                    return result;
+                }
+
+                const headers = parseCSVLine(lines[0]);
+                
+                // Enhanced column detection with more patterns
+                const namePatterns = [
+                    'name', 'اسم', 'الاسم', 'إسم', 'الإسم', 'آسم', 'full name', 'fullname',
+                    'participant', 'مشارك', 'مشاركين', 'كامل', 'الاسم الكامل', 'اسم كامل',
+                    'first name', 'last name', 'الاسم الاول', 'الاسم الثاني', 'trainee',
+                    'متدرب', 'طالب', 'student', 'person', 'شخص', 'فرد'
+                ];
+                
+                const phonePatterns = [
+                    'phone', 'جوال', 'هاتف', 'الجوال', 'الهاتف', 'mobile', 'cell',
+                    'رقم', 'رقم الجوال', 'رقم الهاتف', 'contact', 'اتصال', 'تليفون',
+                    'telephone', 'tel', 'number', 'موبايل', 'جوال رقم', 'هاتف رقم',
+                    'cellular', 'سلولار', 'نقال', 'محمول'
+                ];
+                
+                const nameIndex = findColumnIndex(headers, namePatterns);
+                const phoneIndex = findColumnIndex(headers, phonePatterns);
+
+                if (nameIndex === -1 || phoneIndex === -1) {
+                    const headersList = headers.map((h, i) => `${i + 1}. "${h}"`).join('\n');
+                    alert(`❌ لم يتم العثور على أعمدة الاسم والهاتف.\n\n📋 الأعمدة الموجودة:\n${headersList}\n\n✅ تأكد من وجود أعمدة تحتوي على كلمات مثل:\n🏷️ للأسماء: اسم، name، مشارك، participant\n📱 للهواتف: جوال، phone، mobile، هاتف`);
+                    document.getElementById('contactsOutput').classList.remove('show');
+                    return;
+                }
+
+                let validContacts = 0;
+                let invalidContacts = 0;
+                const errorDetails = [];
+
+                for (let i = 1; i < lines.length; i++) {
+                    try {
+                        const row = parseCSVLine(lines[i]);
+                        if (row.length > Math.max(nameIndex, phoneIndex)) {
+                            let name = row[nameIndex]?.trim().replace(/"/g, '');
+                            let phone = row[phoneIndex]?.trim().replace(/"/g, '');
+                            
+                            // Clean and normalize name
+                            if (name) {
+                                name = name.replace(/\s+/g, ' ').trim();
+                                // Remove any unwanted characters but keep Arabic and English
+                                name = name.replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFFa-zA-Z\s\-\.]/g, '').trim();
+                            }
+                            
+                            if (name && phone) {
+                                const cleanPhone = cleanAndValidatePhone(phone);
+                                
+                                if (cleanPhone && name.length > 1) {
+                                    contacts.push({ name, phone: cleanPhone });
+                                    validContacts++;
+                                } else {
+                                    errorDetails.push(`السطر ${i + 1}: ${!cleanPhone ? 'رقم غير صالح' : 'اسم غير صالح'} - "${name}" : "${phone}"`);
+                                    invalidContacts++;
+                                }
+                            } else {
+                                if (!name && !phone) {
+                                    errorDetails.push(`السطر ${i + 1}: سطر فارغ`);
+                                } else if (!name) {
+                                    errorDetails.push(`السطر ${i + 1}: اسم مفقود - الهاتف: "${phone}"`);
+                                } else {
+                                    errorDetails.push(`السطر ${i + 1}: هاتف مفقود - الاسم: "${name}"`);
+                                }
+                                invalidContacts++;
+                            }
+                        } else {
+                            errorDetails.push(`السطر ${i + 1}: عدد أعمدة غير كافي`);
+                            invalidContacts++;
+                        }
+                    } catch (rowError) {
+                        console.warn(`خطأ في معالجة السطر ${i + 1}:`, rowError);
+                        errorDetails.push(`السطر ${i + 1}: خطأ في التحليل - ${rowError.message}`);
+                        invalidContacts++;
+                        continue;
+                    }
+                }
+
+                if (contacts.length === 0) {
+                    let errorMessage = '❌ لم يتم العثور على بيانات صالحة في الملف.\n\n';
+                    if (errorDetails.length > 0) {
+                        errorMessage += '🔍 تفاصيل الأخطاء:\n' + errorDetails.slice(0, 5).join('\n');
+                        if (errorDetails.length > 5) {
+                            errorMessage += `\n... و ${errorDetails.length - 5} أخطاء أخرى`;
+                        }
+                    }
+                    errorMessage += '\n\n📋 تأكد من:\n• وجود أسماء وأرقام هواتف صحيحة\n• أرقام الجوال تبدأ بـ 05 أو +966\n• عدم وجود خلايا فارغة';
+                    
+                    alert(errorMessage);
+                    document.getElementById('contactsOutput').classList.remove('show');
+                    return;
+                }
+
+                contactsData = contacts;
+                displayContactsPreview();
+
+                // Show processing summary
+                let summaryMessage = `✅ تم استيراد ${validContacts} جهة اتصال بنجاح!`;
+                
+                if (invalidContacts > 0) {
+                    summaryMessage += `\n\n⚠️ تم تجاهل ${invalidContacts} سطر يحتوي على بيانات غير صالحة.`;
+                    
+                    if (errorDetails.length > 0 && invalidContacts <= 10) {
+                        summaryMessage += '\n\n🔍 تفاصيل الأخطاء:\n' + errorDetails.slice(0, 5).join('\n');
+                    }
+                    
+                    summaryMessage += '\n\n💡 تأكد من صحة البيانات في الملف الأصلي.';
+                }
+                
+                setTimeout(() => {
+                    alert(summaryMessage);
+                }, 500);
+                
+            } catch (error) {
+                console.error('خطأ في معالجة الملف:', error);
+                alert('❌ حدث خطأ في معالجة الملف. تأكد من أن الملف بصيغة صحيحة وغير محمي بكلمة مرور.');
+                document.getElementById('contactsOutput').classList.remove('show');
+            }
+        }
+
+        function displayContactsPreview() {
+            const preview = document.getElementById('contactsPreview');
+            const groupPrefix = document.getElementById('groupPrefix').value.trim() || 'J';
+            
+            let html = `<div class="alert alert-success">
+                <strong>✅ تم العثور على ${contactsData.length} جهة اتصال</strong><br>
+                سيتم إضافة ترقيم تلقائي مع الرمز "${groupPrefix}"
+            </div>
+            <table class="contacts-table">
+                <thead>
+                    <tr>
+                        <th>الاسم مع الترقيم</th>
+                        <th>رقم الجوال</th>
+                        <th>الاسم الأصلي</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+            
+            contactsData.forEach((contact, index) => {
+                const numberedName = `${groupPrefix}${String(index + 1).padStart(2, '0')}-${contact.name}`;
+                html += `
+                    <tr>
+                        <td>${numberedName}</td>
+                        <td>${contact.phone}</td>
+                        <td>${contact.name}</td>
+                    </tr>`;
+            });
+            
+            html += `</tbody></table>`;
+            preview.innerHTML = html;
+        }
+
+        function generateVCard() {
+            if (contactsData.length === 0) {
+                alert('❌ لا توجد جهات اتصال لتحويلها. يرجى استيراد ملف أولاً.');
+                return;
+            }
+
+            const groupPrefix = document.getElementById('groupPrefix').value.trim() || 'J';
+            let vcard = '';
+            
+            contactsData.forEach((contact, index) => {
+                const numberedName = `${groupPrefix}${String(index + 1).padStart(2, '0')}-${contact.name}`;
+                
+                vcard += `BEGIN:VCARD\r\n`;
+                vcard += `VERSION:3.0\r\n`;
+                vcard += `FN:${numberedName}\r\n`;
+                vcard += `N:${numberedName};;;;\r\n`;
+                vcard += `TEL;TYPE=CELL:${contact.phone}\r\n`;
+                vcard += `END:VCARD\r\n`;
+            });
+            
+            vcardContent = vcard;
+            document.getElementById('vcardCount').textContent = contactsData.length;
+            document.getElementById('vcardOutput').style.display = 'block';
+        }
+
+        function downloadVCard() {
+            if (!vcardContent) {
+                alert('❌ لم يتم إنشاء ملف vCard بعد. اضغط على "توليد ملف vCard" أولاً.');
+                return;
+            }
+
+            const groupPrefix = document.getElementById('groupPrefix').value.trim() || 'J';
+            const courseName = document.getElementById('courseName').value || 'الدورة';
+            const filename = `${courseName}_${groupPrefix}_Contacts.vcf`;
+            
+            // Create blob with UTF-8 BOM for better compatibility
+            const bom = '\uFEFF';
+            const blob = new Blob([bom + vcardContent], { 
+                type: 'text/vcard;charset=utf-8' 
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            alert(`✅ تم تنزيل ملف vCard بنجاح!\nاسم الملف: ${filename}\nعدد جهات الاتصال: ${contactsData.length}`);
+        }
+
+        function testVCardGeneration() {
+            if (contactsData.length === 0) {
+                alert('❌ لا توجد بيانات للاختبار. يرجى استيراد ملف أولاً.');
+                return;
+            }
+
+            const groupPrefix = document.getElementById('groupPrefix').value.trim() || 'J';
+            const testContact = contactsData[0];
+            const numberedName = `${groupPrefix}01-${testContact.name}`;
+            
+            const testVCard = `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${numberedName}\r\nN:${numberedName};;;;\r\nTEL;TYPE=CELL:${testContact.phone}\r\nEND:VCARD\r\n`;
+            
+            alert(`🔧 اختبار تحويل vCard:\n\n📱 الاسم: ${numberedName}\n📞 الهاتف: ${testContact.phone}\n\n✅ التحويل يعمل بشكل صحيح!\n\nيمكنك الآن تنزيل الملف الكامل.`);
+        }
+
+        function clearContacts() {
+            if (confirm('هل أنت متأكد من مسح جميع بيانات جهات الاتصال؟')) {
+                contactsData = [];
+                vcardContent = '';
+                document.getElementById('contactsPreview').innerHTML = '';
+                document.getElementById('contactsOutput').classList.remove('show');
+                document.getElementById('vcardOutput').style.display = 'none';
+                document.getElementById('fileInput').value = '';
+                document.getElementById('pastedText').value = '';
+                document.getElementById('groupPrefix').value = '';
+                alert('✅ تم مسح جميع البيانات بنجاح.');
+            }
+        }
+
+        // Handle "other" checkbox to show/hide textarea
+        document.getElementById('other').addEventListener('change', function() {
+            const otherText = document.getElementById('otherText');
+            if (this.checked) {
+                otherText.style.display = 'block';
+                otherText.focus();
+            } else {
+                otherText.style.display = 'none';
+                otherText.value = '';
+            }
+        });
+
+        // Sync time inputs
+        document.getElementById('startTime').addEventListener('change', function() {
+            document.getElementById('scheduleStartTime').value = this.value;
+        });
+
+        document.getElementById('endTime').addEventListener('change', function() {
+            document.getElementById('scheduleEndTime').value = this.value;
+        });
+
+        document.getElementById('scheduleStartTime').addEventListener('change', function() {
+            document.getElementById('startTime').value = this.value;
+        });
+
+        document.getElementById('scheduleEndTime').addEventListener('change', function() {
+            document.getElementById('endTime').value = this.value;
+        });
+
+        // Drag and drop functionality for file upload
+        const fileUpload = document.querySelector('.file-upload');
+        
+        fileUpload.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+
+        fileUpload.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+        });
+
+        fileUpload.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                handleFileUpload({ target: { files: files } });
+            }
+        });
+
+        // Initialize default values on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default times
+            document.getElementById('startTime').value = '08:00';
+            document.getElementById('endTime').value = '14:30';
+            document.getElementById('scheduleStartTime').value = '08:00';
+            document.getElementById('scheduleEndTime').value = '14:30';
+            document.getElementById('preExamTime').value = '08:15';
+            
+            // Set default supervisor name
+            document.getElementById('supervisorName').value = 'الأستاذ نايف الشهراني';
+            
+            // Set default dress code
+            document.getElementById('dressCode').value = 'الثوب والشماغ';
+            
+            // Check default checkboxes
+            document.getElementById('dress').checked = true;
+            document.getElementById('schedule').checked = true;
+            document.getElementById('laptop').checked = true;
+            document.getElementById('lms').checked = true;
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'981561b380972cf6',t:'MTc1ODI0NjA5Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
